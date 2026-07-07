@@ -30,7 +30,7 @@ import {
 
 // ─── Imagens geradas por IA (URLs CDN) ───────────────────────────────────────
 const IMG_HERO_DENTIST =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663748134247/UjPX5tw6mhNAVH3EL6oDkN/hero-dentist-abgMSvSjXHTUvQoZPtFiiE.webp";
+  "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&q=80";
 const IMG_HERO_SMILE =
   "https://d2xsxph8kpxj0f.cloudfront.net/310519663748134247/UjPX5tw6mhNAVH3EL6oDkN/hero-smile-8VMZpioCqiMe5hRwsPJrcT.webp";
 const IMG_CLINIC =
@@ -82,19 +82,19 @@ const SERVICES = [
 
 const TEAM = [
   {
-    name: "Dra. Ana Carolina Silva",
+    name: "Dra. Fulana Oliveira",
     role: "Clínica Geral & Estética",
     cro: "CRO-SP 12345",
-    img: IMG_HERO_DENTIST,
+    img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663748134247/UjPX5tw6mhNAVH3EL6oDkN/hero-dentist-abgMSvSjXHTUvQoZPtFiiE.webp",
   },
   {
-    name: "Dr. Ricardo Mendes",
+    name: "Dr. Ciclano Santos",
     role: "Implantodontia",
     cro: "CRO-SP 23456",
     img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&q=80",
   },
   {
-    name: "Dra. Juliana Costa",
+    name: "Dra. Ciclana",
     role: "Ortodontia",
     cro: "CRO-SP 34567",
     img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&q=80",
@@ -547,8 +547,12 @@ export default function Home() {
           </div>
 
           {/* Foto da equipe full-width */}
-          <div className="reveal mb-12 rounded-3xl overflow-hidden shadow-xl aspect-video max-h-80">
-            <img src={IMG_TEAM} alt="Equipe da clínica" className="w-full h-full object-cover object-top" />
+          <div className="reveal mb-12 w-full max-w-6xl mx-auto rounded-3xl overflow-hidden shadow-xl aspect-video max-h-[450px]">
+          <img 
+              src={IMG_TEAM} 
+              alt="Equipe da clínica" 
+              className="w-full h-full object-cover object-top" 
+            />
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -701,7 +705,7 @@ export default function Home() {
                   {
                     icon: MapPin,
                     label: "Endereço",
-                    value: "Rua das Flores, 123 — Centro, São Paulo/SP", // [PERSONALIZAR]
+                    value: "Rua dos Andradas, 123 — Centro, Porto Alegre/RS", // [PERSONALIZAR]
                     href: "#",
                   },
                   {
