@@ -28,17 +28,15 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-// ─── Imagens geradas por IA (URLs CDN) ───────────────────────────────────────
-const IMG_HERO_DENTIST =
-  "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&q=80";
-const IMG_HERO_SMILE =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663748134247/UjPX5tw6mhNAVH3EL6oDkN/hero-smile-8VMZpioCqiMe5hRwsPJrcT.webp";
-const IMG_CLINIC =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663748134247/UjPX5tw6mhNAVH3EL6oDkN/clinic-modern-Lgankdys87Y56aSKrkxQLf.webp";
-const IMG_CONSULTATION =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663748134247/UjPX5tw6mhNAVH3EL6oDkN/treatment-consultation-9mpc9G3LBr38Z7qxaeRkQ2.webp";
-const IMG_TEAM =
-  "https://d2xsxph8kpxj0f.cloudfront.net/310519663748134247/UjPX5tw6mhNAVH3EL6oDkN/dental-team-iuMQR44WUF2VEdopWHsbZM.webp";
+// Fotos locais — os arquivos do CDN antigo não carregavam mais.
+const IMG_HERO_BG = "/photos/consultation.jpg";
+const IMG_HERO_DENTIST = "/photos/clinic.jpg";
+const IMG_CLINIC = "/photos/hero-dentist.jpg";
+const IMG_CONSULTATION = "/photos/smile.jpg";
+const IMG_TEAM = "/photos/team.jpg";
+const IMG_DRA = "/photos/dra-female.jpg";
+const IMG_DR = "/photos/dr-male.jpg";
+const IMG_DRA_2 = "/photos/cand-b.jpg";
 
 // ─── Dados (personalizar por cliente) ────────────────────────────────────────
 const SERVICES = [
@@ -82,22 +80,22 @@ const SERVICES = [
 
 const TEAM = [
   {
-    name: "Dra. Fulana Oliveira",
+    name: "Dra. Aline",
     role: "Clínica Geral & Estética",
     cro: "CRO-SP 12345",
-    img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663748134247/UjPX5tw6mhNAVH3EL6oDkN/hero-dentist-abgMSvSjXHTUvQoZPtFiiE.webp",
+    img: IMG_DRA,
   },
   {
-    name: "Dr. Ciclano Santos",
+    name: "Dr. Roberto Santos",
     role: "Implantodontia",
     cro: "CRO-SP 23456",
-    img: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&q=80",
+    img: IMG_DR,
   },
   {
-    name: "Dra. Ciclana",
+    name: "Dra. Adriana",
     role: "Ortodontia",
     cro: "CRO-SP 34567",
-    img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&q=80",
+    img: IMG_DRA_2,
   },
 ];
 
@@ -134,6 +132,38 @@ export default function Home() {
   });
   const [formSent, setFormSent] = useState(false);
 
+  // Profundidade no scroll: cada foto anda numa velocidade própria.
+  // No celular a amplitude vem do CSS (--parallax-range), bem menor.
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const vh = window.innerHeight || 1;
+      document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
+        const speed = Number(el.dataset.parallax) || 0;
+        const rect = el.getBoundingClientRect();
+        const rel = (rect.top + rect.height / 2 - vh / 2) / vh;
+        const clamped = Math.max(-1, Math.min(1, rel));
+        el.style.setProperty("--py", (clamped * speed).toFixed(4));
+      });
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
   // Scroll reveal global
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -165,27 +195,53 @@ export default function Home() {
       <section
         id="inicio"
         ref={heroRef}
-        className="relative min-h-screen flex items-center overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #0B4F6C 0%, #1A7A9A 50%, #0B4F6C 100%)" }}
+        className="relative min-h-[100svh] flex items-center overflow-hidden"
+        style={{ background: "#0B4F6C" }}
       >
+        <div className="absolute inset-0 overflow-hidden" data-parallax="0.7" aria-hidden="true">
+          <img
+            src={IMG_HERO_BG}
+            alt=""
+            width={1400}
+            height={900}
+            className="parallax-media object-cover"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(115deg, rgba(11,79,108,0.94) 0%, rgba(11,79,108,0.86) 48%, rgba(26,122,154,0.74) 100%)",
+            }}
+          />
+        </div>
+
         {/* Blob decorativo fundo */}
         <div
-          className="absolute -top-32 -right-32 w-[600px] h-[600px] blob opacity-10"
-          style={{ background: "#4ECDC4" }}
-        />
+          data-parallax="0.85"
+          className="absolute -top-32 -right-24 sm:-right-32 w-[280px] h-[280px] sm:w-[420px] sm:h-[420px] lg:w-[600px] lg:h-[600px]"
+        >
+          <div className="parallax-shift blob h-full w-full opacity-10" style={{ background: "#4ECDC4" }} />
+        </div>
         <div
-          className="absolute -bottom-20 -left-20 w-[400px] h-[400px] blob opacity-10"
-          style={{ background: "#4ECDC4", animationDelay: "3s" }}
-        />
+          data-parallax="0.4"
+          className="absolute -bottom-16 -left-16 w-[220px] h-[220px] sm:w-[320px] sm:h-[320px] lg:w-[400px] lg:h-[400px]"
+        >
+          <div
+            className="parallax-shift blob h-full w-full opacity-10"
+            style={{ background: "#4ECDC4", animationDelay: "3s" }}
+          />
+        </div>
 
         {/* Padrão de pontos decorativo */}
-        <div
-          className="absolute inset-0 opacity-5"
-          style={{
-            backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
+        <div data-parallax="0.22" className="absolute -inset-10 sm:-inset-16">
+          <div
+            className="parallax-shift absolute inset-0 opacity-5"
+            style={{
+              backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)",
+              backgroundSize: "32px 32px",
+            }}
+          />
+        </div>
 
         <div className="container relative z-10 pt-24 pb-16">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -199,7 +255,7 @@ export default function Home() {
               </div>
 
               <h1
-                className="text-5xl lg:text-7xl font-bold leading-[1.05] mb-6"
+                className="text-[2.35rem] sm:text-5xl lg:text-7xl font-bold leading-[1.05] mb-6 text-balance"
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
                 {/* [PERSONALIZAR] Headline principal */}
@@ -241,7 +297,7 @@ export default function Home() {
               {/* Avaliação Google */}
               <div className="flex items-center gap-3 mt-8 pt-8 border-t border-white/20">
                 <div className="flex -space-x-2">
-                  {[IMG_HERO_DENTIST, IMG_CONSULTATION, IMG_TEAM].map((src, i) => (
+                  {[IMG_DRA, IMG_DR, IMG_DRA_2].map((src, i) => (
                     <img
                       key={i}
                       src={src}
@@ -262,10 +318,11 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Imagem hero — moldura orgânica */}
-            <div className="relative hidden lg:block">
+            {/* Imagem hero — moldura orgânica, visível no celular também */}
+            <div className="relative mx-auto w-full max-w-[20rem] sm:max-w-md lg:max-w-none">
               {/* Card flutuante — estatística */}
-              <div className="absolute -left-8 top-12 z-20 bg-white rounded-2xl p-4 shadow-xl">
+              <div data-parallax="-0.55" className="absolute left-1 top-6 z-20 sm:-left-6 sm:top-12 lg:-left-8">
+              <div className="parallax-shift rounded-2xl bg-white p-3 shadow-xl sm:p-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-[#4ECDC4]/20 flex items-center justify-center">
                     <Award size={20} className="text-[#0B4F6C]" />
@@ -276,15 +333,18 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+              </div>
 
               {/* Card flutuante — próxima consulta */}
-              <div className="absolute -right-4 bottom-16 z-20 bg-white rounded-2xl p-4 shadow-xl max-w-[180px]">
+              <div data-parallax="-0.28" className="absolute right-1 bottom-8 z-20 sm:-right-2 sm:bottom-16 lg:-right-4">
+              <div className="parallax-shift max-w-[148px] rounded-2xl bg-white p-3 shadow-xl sm:max-w-[180px] sm:p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <div className="w-2 h-2 rounded-full bg-[#4ECDC4] animate-pulse" />
                   <span className="text-xs font-semibold text-[#4ECDC4]" style={{ fontFamily: "'Nunito Sans', sans-serif" }}>Disponível hoje</span>
                 </div>
                 <p className="text-sm font-bold text-[#0B4F6C]" style={{ fontFamily: "'Nunito Sans', sans-serif" }}>Agende agora</p>
                 <p className="text-xs text-gray-400" style={{ fontFamily: "'Nunito Sans', sans-serif" }}>Horários disponíveis</p>
+              </div>
               </div>
 
               {/* Imagem principal com blob */}
@@ -293,11 +353,16 @@ export default function Home() {
                   className="absolute inset-0 blob"
                   style={{ background: "rgba(78, 205, 196, 0.2)" }}
                 />
-                <div className="absolute inset-4 rounded-[40%_60%_60%_40%_/_40%_40%_60%_60%] overflow-hidden">
+                <div
+                  data-parallax="0.48"
+                  className="absolute inset-4 overflow-hidden rounded-[40%_60%_60%_40%_/_40%_40%_60%_60%] bg-[#EDE8E0]"
+                >
                   <img
                     src={IMG_HERO_DENTIST}
-                    alt="Dentista profissional"
-                    className="w-full h-full object-cover"
+                    alt="Dentista mostrando um exame para a paciente"
+                    width={1000}
+                    height={1000}
+                    className="parallax-media object-cover"
                   />
                 </div>
               </div>
@@ -430,22 +495,41 @@ export default function Home() {
         <div className="container">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Imagens em composição orgânica */}
-            <div className="relative hidden lg:block">
-              <div className="relative w-full aspect-square max-w-lg">
+            <div className="relative">
+              <div className="relative mx-auto w-full aspect-square max-w-lg">
                 {/* Blob fundo */}
-                <div
-                  className="absolute inset-0 blob opacity-20"
-                  style={{ background: "#4ECDC4" }}
-                />
+                <div data-parallax="0.3" className="absolute inset-0">
+                  <div className="parallax-shift blob absolute inset-0 opacity-20" style={{ background: "#4ECDC4" }} />
+                </div>
 
                 {/* Imagem principal */}
-                <div className="absolute top-0 left-0 w-3/4 aspect-square rounded-[40%_60%_60%_40%_/_50%_40%_60%_50%] overflow-hidden shadow-2xl">
-                  <img src={IMG_CLINIC} alt="Interior da clínica" className="w-full h-full object-cover" />
+                <div
+                  data-parallax="0.42"
+                  className="absolute top-0 left-0 w-3/4 aspect-square overflow-hidden rounded-[40%_60%_60%_40%_/_50%_40%_60%_50%] bg-[#EDE8E0] shadow-2xl"
+                >
+                  <img
+                    src={IMG_CLINIC}
+                    alt="Consultório da clínica"
+                    width={1200}
+                    height={1500}
+                    loading="lazy"
+                    className="parallax-media object-cover"
+                  />
                 </div>
 
                 {/* Imagem secundária */}
-                <div className="absolute bottom-0 right-0 w-1/2 aspect-square rounded-[60%_40%_40%_60%_/_40%_60%_40%_60%] overflow-hidden shadow-2xl border-4 border-[#0B4F6C]">
-                  <img src={IMG_CONSULTATION} alt="Consulta odontológica" className="w-full h-full object-cover" />
+                <div
+                  data-parallax="0.22"
+                  className="absolute bottom-0 right-0 w-1/2 aspect-square overflow-hidden rounded-[60%_40%_40%_60%_/_40%_60%_40%_60%] border-4 border-[#0B4F6C] bg-[#EDE8E0] shadow-2xl"
+                >
+                  <img
+                    src={IMG_CONSULTATION}
+                    alt="Detalhe de um atendimento odontológico"
+                    width={900}
+                    height={900}
+                    loading="lazy"
+                    className="parallax-media object-cover"
+                  />
                 </div>
 
                 {/* Badge flutuante */}
@@ -547,11 +631,17 @@ export default function Home() {
           </div>
 
           {/* Foto da equipe full-width */}
-          <div className="reveal mb-12 w-full max-w-6xl mx-auto rounded-3xl overflow-hidden shadow-xl aspect-video max-h-[450px]">
-          <img 
-              src={IMG_TEAM} 
-              alt="Equipe da clínica" 
-              className="w-full h-full object-cover object-top" 
+          <div
+            data-parallax="0.55"
+            className="reveal relative mx-auto mb-12 aspect-[4/3] w-full max-w-6xl overflow-hidden rounded-3xl bg-[#EDE8E0] shadow-xl sm:aspect-video sm:max-h-[450px]"
+          >
+            <img
+              src={IMG_TEAM}
+              alt="Dentista analisando exames de imagem"
+              width={1600}
+              height={900}
+              loading="lazy"
+              className="parallax-media object-cover object-center"
             />
           </div>
 
@@ -571,7 +661,10 @@ export default function Home() {
                     <img
                       src={member.img}
                       alt={member.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      width={800}
+                      height={800}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                 </div>

@@ -186,4 +186,57 @@
   .btn-press:active {
     transform: scale(0.97);
   }
+
+  /*
+   * Parallax contido: a foto é maior que o quadro e só translada.
+   * No celular o deslocamento é curto para não cortar o assunto nem empurrar o layout.
+   */
+  :root {
+    --parallax-range: 18px;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --parallax-range: 42px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --parallax-range: 78px;
+    }
+  }
+
+  /* O quadro medido não se move; só o miolo translada. Evita o salto do feedback de scroll. */
+  [data-parallax] > .parallax-media,
+  [data-parallax] > .parallax-shift {
+    transform: translate3d(0, calc(var(--py, 0) * var(--parallax-range)), 0);
+  }
+
+  .parallax-media {
+    position: absolute;
+    left: 0;
+    top: -16%;
+    width: 100%;
+    height: 132%;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .blob {
+      animation: none;
+    }
+
+    [data-parallax] > .parallax-media,
+    [data-parallax] > .parallax-shift {
+      transform: none;
+    }
+  }
 }
