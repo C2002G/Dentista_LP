@@ -6,6 +6,21 @@ Pure React 19 + Tailwind 4 template with shadcn/ui baked in. **Use this README a
 
 ---
 
+## Publicar gratuitamente no Cloudflare Pages
+
+Este projeto é um site estático (React + Vite), então não precisa manter um servidor ligado para ficar online.
+
+1. Importe o repositório no Cloudflare Pages.
+2. Configure o comando de build como `pnpm run build`.
+3. Configure o diretório de saída como `dist/public`.
+4. Configure a variável de build `NODE_VERSION` como `22`. O arquivo `.nvmrc` também indica essa versão para ferramentas que o reconhecem.
+
+Para validar localmente depois do build, rode `pnpm run start`; ele inicia em `http://localhost:3000` ou usa a próxima porta livre. Se `PORT` estiver definido, usa essa porta. O Cloudflare Pages publica diretamente `dist/public` e não executa esse servidor.
+
+**Captação de contatos:** o formulário atual é apenas visual e não envia os dados para e-mail ou WhatsApp. Configure um serviço de formulários antes de usar o site para receber contatos reais.
+
+---
+
 ## Stack Overview
 - Client-only routing powered by React + Wouter.
 - Design tokens live entirely in `client/src/index.css`—keep that file intact.
@@ -145,7 +160,7 @@ NEVER use external map libraries or request API keys from users - the Manus prox
   "scripts": {
     "dev": "vite --host",
     "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
-    "start": "NODE_ENV=production node dist/index.js",
+    "start": "node dist/index.js",
     "preview": "vite preview --host",
     "check": "tsc --noEmit",
     "format": "prettier --write ."
@@ -516,10 +531,6 @@ export default function Home() {
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script
-      defer
-      src="%VITE_ANALYTICS_ENDPOINT%/umami"
-      data-website-id="%VITE_ANALYTICS_WEBSITE_ID%"></script>
   </body>
 
 </html>
@@ -539,11 +550,7 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
 
-  // Serve static files from dist/public in production
-  const staticPath =
-    process.env.NODE_ENV === "production"
-      ? path.resolve(__dirname, "public")
-      : path.resolve(__dirname, "..", "dist", "public");
+  const staticPath = path.resolve(__dirname, "public");
 
   app.use(express.static(staticPath));
 
